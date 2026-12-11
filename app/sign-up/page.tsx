@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 'use client'
 
 import Link from 'next/link'
@@ -78,3 +79,7 @@ export default function SignUp() {
     </main>
   )
 }
+=======
+import Link from 'next/link'
+export default function SignUp(){return <main className="shell narrow page"><p className="kicker">ДЕМО-ИНТЕРФЕЙС</p><h1>Регистрация</h1><div className="form-surface"><p>Регистрация будет подключена backend-разработчиком.</p><p><Link className="inline-link" href="/sign-in">Уже есть аккаунт? Войти</Link></p></div></main>}
+>>>>>>> 5280bce5030b633c12321065f01451c8619d1671
