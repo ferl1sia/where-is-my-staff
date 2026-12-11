@@ -1,5 +1,5 @@
 # WhereIsMyStuff?
-Next.js 16, React 19, TypeScript и Tailwind CSS. Backend намеренно удалён.
+Next.js 16, React 19, TypeScript, Tailwind CSS.
 
 
 Требуется Node.js 20.9+ и pnpm (или npm).
