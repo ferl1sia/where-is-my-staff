@@ -1,0 +1,1 @@
+export type PublicItem = { id: string; title: string; category: string; color: string; brand?: string | null; description: string; location: string; foundDate: string; createdAt: string; imageUrls: string[]; status: 'pending' | 'approved' | 'rejected'; owner?: string }
