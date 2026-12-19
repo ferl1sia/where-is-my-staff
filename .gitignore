@@ -9,3 +9,14 @@ dist
 *.log
 .DS_Store
 *.tsbuildinfo
+<<<<<<< HEAD
+=======
+
+# Local application data and uploaded user files
+/data/
+/uploads/
+*.db
+*.db-shm
+*.db-wal
+/backups/
+>>>>>>> 00c98e5 (Initial commit - WhereIsMyStuff)

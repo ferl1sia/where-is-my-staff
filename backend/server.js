@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const express = require('express');
 const cors = require('cors');
 const { getAllItems, getFoundItems, addItem, claimItem, getStats } = require('./DataBase');
@@ -56,3 +57,9 @@ app.listen(PORT, () => {
   console.log(`🎒 WhereIsMyStuff? API + SQLite: http://localhost:${PORT}`);
 });
 
+=======
+console.error('Этот отдельный Express-сервер устарел и больше не используется.')
+console.error('Backend встроен в Next.js: см. app/api и lib/server.')
+console.error('Запускайте приложение из корня проекта: npm run dev')
+process.exitCode = 1
+>>>>>>> 00c98e5 (Initial commit - WhereIsMyStuff)
