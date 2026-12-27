@@ -1,7 +1,8 @@
 import 'server-only'
 import { cookies } from 'next/headers'
 import { createHash, randomBytes } from 'node:crypto'
-import { db, getUserById, toSafeUser, type SafeUser } from './db'
+import { db, getUserById, toSafeUser } from './db'
+import type { SafeUser } from '@/lib/catalog'
 
 export const SESSION_COOKIE = 'wims_session'
 const SESSION_DAYS = 30
@@ -15,7 +16,8 @@ export async function getCurrentUser(): Promise<SafeUser | null> {
     { user_id: string; expires_at: string } | undefined
   if (!session || Date.parse(session.expires_at) <= Date.now()) return null
   const user = getUserById(session.user_id)
-  return user ? toSafeUser(user) : null
+  if (!user || user.is_banned === 1) return null
+  return toSafeUser(user)
 }
 
 export function createSession(userId: string): { token: string; expiresAt: Date } {

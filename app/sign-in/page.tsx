@@ -1,13 +1,11 @@
-<<<<<<< HEAD
-import Link from 'next/link'
-export default function SignIn(){return <main className="shell narrow page"><p className="kicker">ДЕМО-ИНТЕРФЕЙС</p><h1>Войти</h1><div className="form-surface"><p>Форма авторизации будет подключена backend-разработчиком.</p><p><Link className="inline-link" href="/sign-up">Перейти к регистрации</Link></p></div></main>}
-=======
 'use client'
-import Link from 'next/link'
-import { useState, type FormEvent } from 'react'
-import { useRouter } from 'next/navigation'
 
-export default function SignIn() {
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState, type FormEvent } from 'react'
+import { ArrowRight, PackageSearch } from 'lucide-react'
+
+export default function SignInPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,11 +23,20 @@ export default function SignIn() {
     finally { setBusy(false) }
   }
 
-  return <main className="shell narrow page"><p className="kicker">АККАУНТ WHEREISMYSTUFF?</p><h1>Войти</h1><p className="page-intro">Войдите, чтобы управлять своими публикациями.</p><div className="form-surface"><form className="form-stack" onSubmit={submit}>
-    <label>Email<input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com"/></label>
-    <label>Пароль<input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ваш пароль"/></label>
-    {error && <p className="error" role="alert">{error}</p>}
-    <button className="primary" disabled={busy}>{busy ? 'Входим…' : 'Войти'}</button>
-  </form><p className="help" style={{ marginTop: 18 }}>Нет аккаунта? <Link className="inline-link" href="/sign-up">Зарегистрироваться</Link></p><p className="help" style={{ marginTop: 10 }}>Не подтвердили email? <Link className="inline-link" href="/sign-up">Вернуться к регистрации и запросить код</Link></p></div></main>
+  return <main className="auth-page page-container">
+    <div className="auth-card">
+      <div className="auth-symbol"><PackageSearch size={25}/></div>
+      <div className="eyebrow eyebrow-dark">СНОВА РАДЫ ВИДЕТЬ</div>
+      <h1>Войти в аккаунт</h1>
+      <p className="auth-lead">Продолжи поиск своей вещи или проверь новые сообщения.</p>
+      <form className="app-form auth-form" onSubmit={submit}>
+        <label className="field-label">Email<input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="name@school.ru"/></label>
+        <label className="field-label">Пароль<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required placeholder="Твой пароль"/></label>
+        {error && <div className="form-error" role="alert">{error}</div>}
+        <button className="button button-primary button-full" type="submit" disabled={busy}>{busy ? 'Входим…' : 'Войти'} <ArrowRight size={17}/></button>
+      </form>
+      <div className="auth-switch">Впервые здесь? <Link href="/sign-up">Создать аккаунт</Link></div>
+
+    </div>
+  </main>
 }
->>>>>>> 00c98e5 (Initial commit - WhereIsMyStuff)

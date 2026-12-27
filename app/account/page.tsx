@@ -1,54 +1,48 @@
 'use client'
+
 import Link from 'next/link'
-<<<<<<< HEAD
-import { useEffect,useState } from 'react'
-import { Plus } from 'lucide-react'
-import type { PublicItem } from '@/lib/catalog'
-import { readItems,writeItems } from '@/lib/demo-store'
-const labels={pending:'На модерации',approved:'Одобрено',rejected:'Отклонено'}
-export default function Account(){const [items,setItems]=useState<PublicItem[]>([]);useEffect(()=>setItems(readItems().filter(x=>x.owner==='demo-user')),[]);function remove(id:string){const next=readItems().filter(x=>x.id!==id);writeItems(next);setItems(next.filter(x=>x.owner==='demo-user'))}return <main className="shell page"><div className="page-heading"><div><p className="kicker">ДЕМО-ПРОФИЛЬ</p><h1>Мои находки</h1><p className="page-intro">Локальный список публикаций этого браузера.</p></div><Link className="primary" href="/items/new"><Plus size={18}/> Добавить находку</Link></div><div className="list">{items.length?items.map(item=><article className="list-row" key={item.id}><div><span className="status">{labels[item.status]}</span><h3>{item.title}</h3><p>{item.location} · {new Date(item.createdAt).toLocaleDateString('ru-RU')}</p></div><div className="row-actions"><button onClick={()=>remove(item.id)}>Удалить</button></div></article>):<div className="empty-state"><h2>Пока нет публикаций</h2><p>Добавьте тестовую находку.</p></div>}</div><p className="help top-gap">Авторизация здесь не реализована: этот экран нужен для демонстрации интерфейса.</p></main>}
-=======
 import { useEffect, useState } from 'react'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
-import type { PublicItem } from '@/lib/catalog'
+import { ArrowRight, Clock3, MessageCircle, PackagePlus, Plus, ShieldCheck, UserRound } from 'lucide-react'
+import RequestCard from '@/components/request-card'
+import type { ChatSummary, LostRequest, SafeUser } from '@/lib/catalog'
 
-type User = { username: string; email: string; role: 'user' | 'admin' }
-const labels = { pending: 'На модерации', approved: 'Одобрено', rejected: 'Отклонено' }
-
-export default function Account() {
-  const [user, setUser] = useState<User | null>(null)
-  const [items, setItems] = useState<PublicItem[]>([])
-  const [error, setError] = useState('')
+export default function AccountPage() {
+  const [user, setUser] = useState<SafeUser | null>(null)
+  const [requests, setRequests] = useState<LostRequest[]>([])
+  const [chats, setChats] = useState<ChatSummary[]>([])
   const [loading, setLoading] = useState(true)
-  const [busyId, setBusyId] = useState('')
+  const [error, setError] = useState('')
 
-  async function load() {
-    setLoading(true)
-    try {
-      const [meResponse, itemsResponse] = await Promise.all([fetch('/api/me', { cache: 'no-store' }), fetch('/api/me/items', { cache: 'no-store' })])
-      if (!meResponse.ok || !itemsResponse.ok) throw new Error('Войдите в аккаунт, чтобы открыть личный кабинет.')
-      const meData = await meResponse.json(), itemsData = await itemsResponse.json()
-      setUser(meData.user); setItems(itemsData.items)
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось загрузить публикации.') }
-    finally { setLoading(false) }
-  }
-  useEffect(() => { void load() }, [])
+  useEffect(() => {
+    let live = true
+    Promise.all([
+      fetch('/api/me', { cache: 'no-store' }).then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error('Войдите в аккаунт, чтобы открыть личный кабинет.'); return data.user as SafeUser }),
+      fetch('/api/me/requests', { cache: 'no-store' }).then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Не удалось загрузить заявки.'); return data.requests as LostRequest[] }),
+      fetch('/api/chats', { cache: 'no-store' }).then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Не удалось загрузить чаты.'); return data.chats as ChatSummary[] }),
+    ]).then(([current, ownRequests, ownChats]) => { if (live) { setUser(current); setRequests(ownRequests); setChats(ownChats) } })
+      .catch((reason) => { if (live) setError(reason instanceof Error ? reason.message : 'Произошла ошибка.') })
+      .finally(() => { if (live) setLoading(false) })
+    return () => { live = false }
+  }, [])
 
-  async function remove(id: string) {
-    if (!window.confirm('Удалить эту публикацию и её фотографии?')) return
-    setBusyId(id); setError('')
-    try {
-      const response = await fetch(`/api/items/${id}`, { method: 'DELETE' })
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error || 'Не удалось удалить публикацию.')
-      setItems((current) => current.filter((item) => item.id !== id))
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Произошла ошибка.') }
-    finally { setBusyId('') }
-  }
+  if (loading) return <main className="page-container account-page"><div className="skeleton-detail"/></main>
+  if (!user) return <main className="page-container account-page"><div className="login-needed"><div className="login-needed-icon"><UserRound size={27}/></div><h1>Личный кабинет</h1><p>{error || 'Войдите, чтобы управлять своими заявками и сообщениями.'}</p><Link className="button button-primary" href="/sign-in">Войти в аккаунт <ArrowRight size={17}/></Link><p className="small-muted">Нет аккаунта? <Link href="/sign-up">Зарегистрироваться</Link></p></div></main>
 
-  return <main className="shell page"><div className="page-heading"><div><p className="kicker">ЛИЧНЫЙ КАБИНЕТ</p><h1>Мои находки</h1><p className="page-intro">{user ? `${user.username} · ${user.email}` : 'Ваши публикации и их статусы.'}</p></div><Link className="primary" href="/items/new"><Plus size={18}/> Добавить находку</Link></div>
-    {error && <p className="error top-gap" role="alert">{error} <Link className="inline-link" href="/sign-in">Войти</Link></p>}
-    <div className="list top-gap">{loading ? <p className="help">Загружаем публикации…</p> : items.length ? items.map((item) => <article className="list-row" key={item.id}><div><span className="status">{labels[item.status]}</span><h3>{item.title}</h3><p>{item.location} · {new Date(item.createdAt).toLocaleDateString('ru-RU')}</p></div><div className="row-actions">{item.status === 'approved' && <Link href={`/items/${item.id}`}>Открыть</Link>}<Link href={`/items/${item.id}/edit`}><Pencil size={14}/> Изменить</Link><button type="button" disabled={busyId === item.id} onClick={() => remove(item.id)}><Trash2 size={14}/> Удалить</button></div></article>) : !error && <div className="empty-state"><h2>Пока нет публикаций</h2><p>Добавьте находку, чтобы отправить её на модерацию.</p><Link className="primary" href="/items/new">Добавить находку</Link></div>}</div>
-  </main>
+  const openCount = requests.filter((request) => request.status === 'open' && request.moderationStatus === 'approved').length
+  return (
+    <main className="page-container account-page">
+      <div className="account-welcome"><div><div className="eyebrow eyebrow-dark">ЛИЧНЫЙ КАБИНЕТ</div><h1>Привет, {user.username}!</h1><p>Здесь собраны твои заявки и переписки.</p></div><Link className="button button-primary" href="/requests/new"><Plus size={18}/> Новая заявка</Link></div>
+      <div className="account-stats"><div className="account-stat"><span className="stat-icon stat-violet"><PackagePlus size={19}/></span><div><strong>{requests.length}</strong><small>Всего заявок</small></div></div><div className="account-stat"><span className="stat-icon stat-green"><Clock3 size={19}/></span><div><strong>{openCount}</strong><small>Открыто</small></div></div><div className="account-stat"><span className="stat-icon stat-blue"><MessageCircle size={19}/></span><div><strong>{chats.length}</strong><small>Переписок</small></div></div></div>
+      <div className="account-columns">
+        <section className="account-section"><div className="subsection-heading"><div><h2>Мои заявки</h2><p>Следи за статусом и откликами.</p></div><Link className="small-action-link" href="/requests/new">Добавить <Plus size={15}/></Link></div>
+          {requests.length ? <div className="account-request-list">{requests.map((request) => <Link href={`/requests/${request.id}`} className="account-request-row" key={request.id}><div className="request-row-icon"><PackagePlus size={19}/></div><div className="request-row-copy"><strong>{request.title}</strong><span>{request.category} · {request.location}</span></div><div className="request-row-side"><span className={request.moderationStatus === 'pending' ? 'status-pill status-pending' : request.moderationStatus === 'rejected' ? 'status-pill status-rejected' : request.status === 'open' ? 'status-pill status-open' : 'status-pill status-closed'}>{request.moderationStatus === 'pending' ? 'На проверке' : request.moderationStatus === 'rejected' ? 'Не одобрена' : request.status === 'open' ? 'Открыта' : 'Закрыта'}</span><small><MessageCircle size={13}/>{request.responseCount}</small></div><ArrowRight size={16} className="row-arrow"/></Link>)}</div> : <div className="empty-compact"><PackagePlus size={24}/><strong>Заявок пока нет</strong><span>Создай первую — может, кто-то уже нашёл твою вещь.</span><Link href="/requests/new">Создать заявку <ArrowRight size={14}/></Link></div>}
+        </section>
+        <section className="account-section"><div className="subsection-heading"><div><h2>Последние чаты</h2><p>Обсуждения с теми, кто откликнулся.</p></div><Link className="small-action-link" href="/messages">Все чаты <ArrowRight size={15}/></Link></div>
+          {chats.length ? <div className="mini-chat-list">{chats.slice(0, 5).map((chat) => <Link href={`/messages/${chat.id}`} className="mini-chat-row" key={chat.id}><span className="chat-avatar"><UserRound size={17}/></span><span className="mini-chat-content"><strong>{chat.participantName}</strong><small>{chat.requestTitle}</small><em>{chat.lastMessage}</em></span><ArrowRight size={15}/></Link>)}</div> : <div className="empty-compact"><MessageCircle size={24}/><strong>Сообщений пока нет</strong><span>Отклики на твои заявки появятся здесь.</span><Link href="/">Посмотреть доску <ArrowRight size={14}/></Link></div>}
+        </section>
+      </div>
+      <div className="account-footnote"><ShieldCheck size={17}/><span>Твой email не показывается другим пользователям. Переписки могут просматривать администраторы школы для модерации.</span></div>
+      {user.role === 'admin' && <div className="admin-shortcut"><ShieldCheck size={18}/><span>У тебя есть права администратора.</span><Link href="/admin">Открыть панель <ArrowRight size={14}/></Link></div>}
+    </main>
+  )
 }
->>>>>>> 00c98e5 (Initial commit - WhereIsMyStuff)

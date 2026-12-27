@@ -14,6 +14,9 @@ export async function POST(request: Request) {
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       return NextResponse.json({ error: 'Неверный email или пароль.' }, { status: 401 })
     }
+    if (user.is_banned === 1) {
+      return NextResponse.json({ error: 'Этот аккаунт заблокирован администрацией школы.' }, { status: 403 })
+    }
     if (process.env.EMAIL_VERIFICATION_REQUIRED !== 'false' && user.email_verified !== 1) {
       return NextResponse.json({ error: 'Сначала подтвердите email. При необходимости запросите новый код.' }, { status: 403 })
     }

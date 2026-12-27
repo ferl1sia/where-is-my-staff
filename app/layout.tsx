@@ -1,8 +1,27 @@
-import type { Metadata, Viewport } from 'next'
-import { Manrope } from 'next/font/google'
-import { SiteHeader } from '@/components/site-header'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import type { ReactNode } from 'react'
 import './globals.css'
-const manrope = Manrope({ subsets: ['latin', 'cyrillic'], variable: '--font-manrope' })
-export const metadata: Metadata = { title: 'WhereIsMyStuff? — школьное бюро находок', description: 'Каталог найденных вещей в вашей школе.' }
-export const viewport: Viewport = { colorScheme: 'dark', themeColor: '#13171b' }
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ru" className="bg-background"><body className={`${manrope.variable} font-sans`}><SiteHeader/>{children}<footer className="site-footer"><div className="shell">WhereIsMyStuff? <span>Школьное бюро находок</span></div></footer></body></html> }
+import SiteHeader from '@/components/site-header'
+
+export const metadata: Metadata = {
+  title: 'where is my staff? — поиск потерянных вещей',
+  description: 'Школьная доска заявок о потерянных вещах и чаты для связи.',
+}
+
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <html lang="ru">
+      <body>
+        <SiteHeader />
+        <div className="app-content">{children}</div>
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <span>© {new Date().getFullYear()} where is my staff?</span>
+            <Link href="/safety">Правила и жалобы</Link>
+          </div>
+        </footer>
+      </body>
+    </html>
+  )
+}
